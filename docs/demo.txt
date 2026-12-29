@@ -1,0 +1,11 @@
+The following details describe the fictional Maple Corner Clinic. They are for software testing only.
+
+Maple Corner Clinic opens at 9 am and closes at 5 pm Monday through Friday. The clinic is closed on Saturdays and Sundays.
+
+The reception desk is inside the main entrance on the ground floor. Visitors can collect a map there.
+
+The clinic library is on the second floor beside the elevators. Its collection includes large-print books and audio guides.
+
+The clinic holds a free community reading group every Wednesday at 2 pm in the library. No registration is needed.
+
+Bicycle racks are located next to the east entrance. Visitors arriving by bus can get off at Maple Square.

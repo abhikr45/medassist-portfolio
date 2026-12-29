@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MedAssist · Health assistant</title>
+  <link rel="icon" href="{{ url_for('static', filename='assistant.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='chat.css') }}">
+  <script defer src="{{ url_for('static', filename='chat.js') }}"></script>
+</head>
+<body class="{{ 'conversation' if messages else 'welcome' }}">
+  <svg class="waves" viewBox="0 0 1440 360" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="water" x2="1" y2=".25">
+        <stop stop-color="#87c6ff"/><stop offset=".48" stop-color="#e9f6ff"/><stop offset=".8" stop-color="#aedfff"/><stop offset="1" stop-color="#77baff"/>
+      </linearGradient>
+    </defs>
+    <path fill="url(#water)" opacity=".25" d="M0 15 C360 60 420 350 940 213 S1280 70 1440 55 V360 H0Z"/>
+    <path fill="url(#water)" opacity=".4" d="M0 99 C350 121 526 380 991 232 C1200 165 1350 101 1440 102 V360 H0Z"/>
+    <path fill="url(#water)" opacity=".58" d="M0 206 C330 98 730 436 1140 228 Q1310 141 1440 177 V360 H0Z"/>
+    <g stroke="white" fill="none" stroke-width="1" opacity=".57">
+    {% for i in range(19) %}
+      <path d="M0 {{ 58+i*9 }} C390 {{ 85+i*2 }} 520 {{ 450-i*6 }} 963 {{ 220+i*3 }} S1400 {{ 102+i*10 }} 1500 {{ 91+i*11 }}"/>
+    {% endfor %}
+    </g>
+  </svg>
+  <header>
+    <div class="brand">
+      <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+        <path fill="currentColor" d="M11 5Q11 1 15 1H21Q25 1 25 5V11H31Q35 11 35 15V21Q35 25 31 25H25V31Q25 35 21 35H15Q11 35 11 31V25H5Q1 25 1 21V15Q1 11 5 11H11Z"/>
+        <path class="line" stroke="white" d="M6 18h7l3-6 4 12 3-6h7"/>
+      </svg>MedAssist
+    </div>
+    <nav aria-label="Chat controls">
+      <button id="new" type="button"><svg class="line" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>New chat</button>
+      <button id="info" aria-label="About MedAssist" title="About MedAssist"><svg class="line" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg></button>
+    </nav>
+  </header>
+  <main>
+    {% if messages %}
+    <section class="thread" aria-label="Conversation">
+      {% for message in messages %}
+      <article class="{{ message.role }}">
+        {% if message.role == 'bot' %}<strong><img src="{{ url_for('static', filename='assistant.svg') }}" alt="">MedAssist</strong>{% endif %}
+        <p>{{ message.content|br_tag }}</p>
+      </article>
+      {% endfor %}
+    </section>
+    {% else %}
+    <section class="hero">
+      <img src="{{ url_for('static', filename='assistant.svg') }}" alt="">
+      <h1>How can I help you today?</h1>
+      <p>Ask me about symptoms, medications, or everyday health.</p>
+    </section>
+    {% endif %}
+    <div class="dock">
+      {% if error %}<p class="error" role="alert">I couldn't get an answer. Please try again in a moment.</p>{% endif %}
+      <form method="post" action="{{ url_for('index') }}">
+        <textarea rows="1" aria-label="Ask a health question" name="prompt" placeholder="{{ 'Ask a follow-up question…' if messages else 'Ask a health question…' }}" required>{{ draft|default('') }}</textarea>
+        <button aria-label="Send question" title="Send question" type="submit"><svg class="line" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>
+      </form>
+      <div role="status" hidden>Looking up your question…</div>
+      {% if not messages %}
+      <div class="topics" aria-label="Suggested questions">
+        <button data-question="What are common causes of a headache?"><svg class="line" viewBox="0 0 24 24" stroke="#e9687a"><path d="M20 13c5-7-3-14-8-8C6-1-1 6 4 13l8 8z" fill="#fff1f4"/><path d="M2 12h6l2-4 3 8 2-4h7"/></svg>Symptoms</button>
+        <button data-question="What should I ask a pharmacist before taking a new medication?"><svg class="line" viewBox="0 0 24 24" stroke="#8862e9"><rect x="7" y="1" width="10" height="22" rx="5" transform="rotate(45 12 12)" fill="#f4efff"/><path d="m8.5 8.5 7 7"/></svg>Medications</button>
+        <button data-question="What does a balanced meal look like?"><svg class="line" viewBox="0 0 24 24" stroke="#19a875"><path d="M5 19C-2 6 14 7 21 3c0 15-5 19-16 16Z" fill="#e2faee"/><path d="M3 22q4-8 12-11"/></svg>Nutrition</button>
+        <button data-question="How can I improve my sleep routine?"><svg class="line" viewBox="0 0 24 24" stroke="#437eee"><path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z" fill="#e5efff"/><path d="M17 3v5m-2.5-2.5h5M21 10v1"/></svg>Sleep</button>
+      </div>
+      {% endif %}
+    </div>
+  </main>
+  <footer><svg viewBox="0 0 24 24" class="line"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5Z"/><path d="m9 12 2 2 4-5"/></svg>AI can make mistakes. Consult a healthcare professional for medical advice.</footer>
+  <dialog id="about" aria-labelledby="about-title">
+    <h2 id="about-title">About MedAssist</h2>
+    <p>MedAssist uses AI to answer general health questions. It can't diagnose you or replace a clinician. In an emergency, call your local emergency number.</p>
+    <p>Questions are sent to Groq for processing. Avoid sharing personal details. Starting a new chat clears this session’s conversation.</p>
+    <button class="primary" data-close>Got it</button>
+  </dialog>
+  <dialog id="reset" aria-labelledby="reset-title">
+    <h2 id="reset-title">Start a new chat?</h2>
+    <p>This will clear your conversation and any unsent text.</p>
+    <div><button data-close>Cancel</button><a class="primary" href="{{ url_for('clear') }}">Start new chat</a></div>
+  </dialog>
+</body>
+</html>
